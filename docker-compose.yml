@@ -1,0 +1,50 @@
+# ── 공통 설정 ─────────────────────────────────────────────────
+x-base: &base
+  build:
+    context: .
+    dockerfile: Dockerfile
+  env_file: .env
+  volumes:
+    - cache_vol:/app/data/cache   # 대시보드-스케줄러 캐시 공유
+    - logs_vol:/app/logs
+  extra_hosts:
+    - "host.docker.internal:host-gateway"   # Linux 에서도 host IP 접근
+  restart: unless-stopped
+
+# ── 서비스 ─────────────────────────────────────────────────────
+services:
+
+  dashboard:
+    <<: *base
+    container_name: stock_dashboard
+    ports:
+      - "8502:8501"
+    command: >
+      streamlit run app.py
+      --server.port=8501
+      --server.address=0.0.0.0
+      --server.headless=true
+      --browser.gatherUsageStats=false
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  scheduler:
+    <<: *base
+    container_name: stock_scheduler
+    command: python scheduler/run_scheduler.py
+    # 컨테이너 시작 즉시 1회 실행하려면:
+    # command: python scheduler/run_scheduler.py --run-now
+    depends_on:
+      dashboard:
+        condition: service_healthy
+
+# ── 볼륨 ───────────────────────────────────────────────────────
+volumes:
+  cache_vol:
+    driver: local
+  logs_vol:
+    driver: local

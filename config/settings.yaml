@@ -1,0 +1,30 @@
+ollama:
+  base_url: "http://localhost:11434"
+  model: "qwen3:14b"            # ollama list 로 확인 후 변경
+
+telegram:
+  bot_token: ""                 # .env 또는 여기에 직접 입력
+  chat_id: ""
+
+us_stocks:
+  indices:
+    - "^GSPC"   # S&P500
+    - "^IXIC"   # NASDAQ
+    - "^DJI"    # 다우존스
+    - "^VIX"    # 공포지수
+  universe_size: 50             # S&P500 상위 50종목 스크리닝
+  top_n: 20
+
+kor_stocks:
+  markets:
+    - "KOSPI"
+    - "KOSDAQ"
+  top_n: 20
+
+schedule:
+  morning_time: "08:00"         # KST
+
+dashboard:
+  port: 8501
+  auto_refresh_seconds: 300     # 5분 자동 새로고침
+  theme: "dark"
